@@ -122,6 +122,14 @@ class Signalor_API {
                 return self::fix_meta( $request );
             case 'llms':
                 return self::fix_llms( $request );
+            case 'robots':
+                return self::fix_robots( $request );
+            case 'canonical':
+                return self::fix_canonical( $request );
+            case 'viewport':
+                return self::fix_viewport( $request );
+            case 'noindex':
+                return self::fix_noindex( $request );
             default:
                 return new WP_Error( 'invalid_fix_type', 'Unknown fix_type: ' . $fix_type, [ 'status' => 400 ] );
         }
@@ -206,6 +214,73 @@ class Signalor_API {
             'status'  => 'success',
             'message' => 'llms.txt updated (' . strlen( $content ) . ' chars)',
             'url'     => home_url( '/llms.txt' ),
+        ] );
+    }
+
+    private static function fix_robots( $request ) {
+        $content = $request->get_param( 'robots_content' );
+        if ( empty( $content ) ) {
+            return new WP_Error( 'empty_robots', 'robots.txt content cannot be empty.', [ 'status' => 400 ] );
+        }
+
+        update_option( 'signalor_robots_txt', $content );
+
+        return rest_ensure_response( [
+            'status'  => 'success',
+            'message' => 'robots.txt updated (' . strlen( $content ) . ' chars)',
+            'url'     => home_url( '/robots.txt' ),
+        ] );
+    }
+
+    private static function fix_canonical( $request ) {
+        $post = self::find_post( $request );
+        if ( is_wp_error( $post ) ) return $post;
+
+        $canonical = $request->get_param( 'canonical_url' );
+        if ( empty( $canonical ) ) {
+            // Default: use the permalink
+            $canonical = get_permalink( $post->ID );
+        }
+
+        update_post_meta( $post->ID, '_signalor_canonical', esc_url_raw( $canonical ) );
+
+        return rest_ensure_response( [
+            'status'  => 'success',
+            'message' => 'Canonical tag set for "' . $post->post_title . '"',
+            'post_id' => $post->ID,
+            'canonical' => $canonical,
+        ] );
+    }
+
+    private static function fix_viewport( $request ) {
+        $viewport = $request->get_param( 'viewport' );
+        if ( empty( $viewport ) ) {
+            $viewport = 'width=device-width, initial-scale=1';
+        }
+
+        update_option( 'signalor_viewport', $viewport );
+
+        return rest_ensure_response( [
+            'status'  => 'success',
+            'message' => 'Viewport meta tag set: ' . $viewport,
+        ] );
+    }
+
+    private static function fix_noindex( $request ) {
+        $post = self::find_post( $request );
+        if ( is_wp_error( $post ) ) return $post;
+
+        // Force index via our wp_head hook
+        update_post_meta( $post->ID, '_signalor_force_index', 'yes' );
+
+        // Also try to remove Yoast/RankMath noindex
+        delete_post_meta( $post->ID, '_yoast_wpseo_meta-robots-noindex' );
+        update_post_meta( $post->ID, 'rank_math_robots', [ 'index' ] );
+
+        return rest_ensure_response( [
+            'status'  => 'success',
+            'message' => 'Noindex removed for "' . $post->post_title . '" — page is now indexable',
+            'post_id' => $post->ID,
         ] );
     }
 

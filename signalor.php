@@ -21,10 +21,27 @@ require_once SIGNALOR_PATH . 'includes/class-schema.php';
 require_once SIGNALOR_PATH . 'includes/class-llms.php';
 
 // Boot
-add_action( 'rest_api_init', [ 'Signalor_API', 'register_routes' ] );
-add_action( 'wp_head',       [ 'Signalor_Schema', 'render' ] );
-add_action( 'init',          [ 'Signalor_LLMS', 'register_rewrite' ] );
+add_action( 'rest_api_init',     [ 'Signalor_API', 'register_routes' ] );
+add_action( 'wp_head',           [ 'Signalor_Schema', 'render' ] );
+add_action( 'init',              [ 'Signalor_LLMS', 'register_rewrite' ] );
 add_action( 'template_redirect', [ 'Signalor_LLMS', 'serve' ] );
+
+// robots.txt filter — allow AI bots
+add_filter( 'robots_txt', function ( $output, $public ) {
+    $custom = get_option( 'signalor_robots_txt', '' );
+    if ( ! empty( $custom ) ) return $custom;
+
+    // Default: ensure AI bots are allowed
+    $ai_bots = [ 'GPTBot', 'Google-Extended', 'anthropic-ai', 'ClaudeBot', 'PerplexityBot', 'ChatGPT-User', 'CCBot' ];
+    $additions = "\n# Signalor GEO — Allow AI crawlers\n";
+    foreach ( $ai_bots as $bot ) {
+        // Only add if not already mentioned
+        if ( stripos( $output, $bot ) === false ) {
+            $additions .= "User-agent: {$bot}\nAllow: /\n\n";
+        }
+    }
+    return $output . $additions;
+}, 10, 2 );
 
 // On activation: generate API key + flush rewrite rules
 register_activation_hook( __FILE__, function () {
