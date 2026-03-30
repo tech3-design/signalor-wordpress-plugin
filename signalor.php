@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name: Signalor GEO
- * Plugin URI:  https://signalor.ai
+ * Plugin URI:  https://signalor.ai/wordpress
  * Description: Receive and apply GEO optimization fixes from Signalor.ai — schema, content, SEO meta, and llms.txt.
  * Version:     1.0.0
  * Author:      Signalor
  * Author URI:  https://signalor.ai
  * License:     GPL-2.0-or-later
- * Text Domain: signalor
+ * Text Domain: signalor-geo
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;

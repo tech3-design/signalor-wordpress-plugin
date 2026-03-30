@@ -2,7 +2,7 @@
 Contributors: signalor
 Tags: seo, geo, ai, schema, llms, chatgpt, gemini, perplexity, claude, visibility
 Requires at least: 5.6
-Tested up to: 6.7
+Tested up to: 6.9
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPL-2.0-or-later
