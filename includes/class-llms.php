@@ -55,6 +55,7 @@ class Signalor_LLMS {
         }
 
         header( 'Content-Type: text/plain; charset=utf-8' );
+        header( 'Cache-Control: public, max-age=3600' );
         header( 'X-Robots-Tag: noindex' );
         echo $content;
         exit;
