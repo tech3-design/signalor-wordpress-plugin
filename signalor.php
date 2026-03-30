@@ -19,9 +19,11 @@ define( 'SIGNALOR_PATH', plugin_dir_path( __FILE__ ) );
 require_once SIGNALOR_PATH . 'includes/class-api.php';
 require_once SIGNALOR_PATH . 'includes/class-schema.php';
 require_once SIGNALOR_PATH . 'includes/class-llms.php';
+require_once SIGNALOR_PATH . 'includes/class-admin.php';
 
 // Boot
 add_action( 'rest_api_init',     [ 'Signalor_API', 'register_routes' ] );
+Signalor_Admin::register();
 add_action( 'wp_head',           [ 'Signalor_Schema', 'render' ] );
 add_action( 'init',              [ 'Signalor_LLMS', 'register_rewrite' ] );
 add_action( 'template_redirect', [ 'Signalor_LLMS', 'serve' ] );
